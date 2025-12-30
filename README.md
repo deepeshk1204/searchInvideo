@@ -1,177 +1,201 @@
-# WhisperX Test
+# WhisperX Transcription App
 
-A video transcription service that extracts and processes YouTube video transcripts using WhisperX, with AI-powered Q&A capabilities via Ollama.
+A modern, AI-powered video transcription platform with interactive features including searchable transcripts, AI chat, and automatic summaries.
+
+![WhisperX App](https://img.shields.io/badge/status-active-success.svg)
+![Docker](https://img.shields.io/badge/docker-ready-blue.svg)
+![License](https://img.shields.io/badge/license-MIT-green.svg)
 
 ## Features
 
-- **YouTube Video Transcription**: Download and transcribe YouTube videos
-- **Smart Caption Handling**: Attempts to use existing captions before transcribing
-- **WhisperX Integration**: High-quality audio transcription with speaker diarization
-- **AI Q&A**: Ask questions about video content using Ollama (llama3.2)
-- **Search**: Full-text search across transcripts
-- **SQLite Storage**: Efficient storage of videos and transcript segments
+- 🎥 **YouTube & Upload Support** - Transcribe YouTube videos or upload your own files
+- 🔍 **Smart Search** - Search transcripts and jump to specific moments
+- 💬 **AI Chat** - Ask questions about video content using Ollama AI
+- 📝 **Auto Summaries** - Generate AI-powered video summaries
+- ⚡ **Interactive Transcript** - Click timestamps to navigate the video
+- 🎨 **Modern UI** - Beautiful dark-themed interface with smooth animations
+- 📱 **Responsive Design** - Works on desktop, tablet, and mobile
 
-## Prerequisites
+## Tech Stack
 
-- Node.js (v16+)
-- Python 3.x
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp)
-- [WhisperX](https://github.com/m-bain/whisperX)
-- [Ollama](https://ollama.ai) with llama3.2 model
+### Backend
+- Node.js + Express
+- WhisperX for transcription
+- SQLite database
+- Ollama for AI features
 
-## Installation
+### Frontend
+- React 18
+- TailwindCSS
+- Vite
+- React Query
 
-### 1. Install Node Dependencies
+## Quick Start
+
+### Using Docker (Recommended)
 
 ```bash
+# Clone the repository
+git clone https://github.com/yourusername/whisperx-app.git
+cd whisperx-app
+
+# Start with Docker Compose
+docker-compose up -d
+
+# Access the app at http://localhost:3000
+```
+
+### Manual Installation
+
+#### Prerequisites
+- Node.js 18+
+- Python 3.11+
+- FFmpeg
+- Ollama (for AI features)
+
+#### Setup
+
+```bash
+# Install Node.js dependencies
 npm install
-```
+cd client && npm install && cd ..
 
-### 2. Setup Python Virtual Environment
-
-```bash
-python -m venv venv
+# Create Python virtual environment
+python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install whisperx
-```
 
-### 3. Install yt-dlp
+# Install WhisperX
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+pip install git+https://github.com/m-bain/whisperx.git
 
-```bash
-# macOS
-brew install yt-dlp
+# Install and start Ollama
+# Visit https://ollama.ai to install
+ollama pull llama3.2
 
-# Or via pip
-pip install yt-dlp
-```
-
-### 4. Install Ollama
-
-Download from [ollama.ai](https://ollama.ai) and install llama3.2:
-
-```bash
-ollama pull llama3.2:latest
+# Start the application
+npm start  # Backend (port 3000)
+cd client && npm run dev  # Frontend (port 5174)
 ```
 
 ## Usage
 
-### Start the Server
+### 1. Add a Video
+- Click "Add YouTube Video" and paste a URL, or
+- Click "Upload Video" to upload a local file
+
+### 2. View Transcript
+- Navigate through the interactive transcript
+- Click timestamps to jump to specific moments in the video
+
+### 3. Search Content
+- Use the Search tab to find keywords
+- Click results to jump to that moment
+
+### 4. Generate Summary
+- Click "Generate Summary" to create an AI summary
+- Requires Ollama to be running with llama3.2 model
+
+### 5. Ask AI Questions
+- Use the AI Co-pilot chat to ask questions about the video
+- Get instant answers based on the transcript
+
+## Docker Deployment
+
+See [DOCKER-DEPLOYMENT.md](./DOCKER-DEPLOYMENT.md) for detailed instructions on:
+- Building Docker images
+- Publishing to Docker Hub
+- Production deployment
+- Volume management
+
+## API Endpoints
+
+### Videos
+- `GET /api/videos` - List all videos
+- `POST /transcribe-youtube` - Transcribe YouTube video
+- `POST /transcribe-upload` - Transcribe uploaded video
+- `DELETE /api/videos/:id` - Delete single video
+- `DELETE /api/videos` - Delete all videos
+
+### Transcripts
+- `GET /api/transcript/:videoId` - Get full transcript
+- `GET /search?videoId=&q=` - Search transcript
+
+### AI Features
+- `POST /api/generate-summary` - Generate video summary
+- `POST /ask` - Ask AI a question about the video
+
+## Configuration
+
+### Environment Variables
 
 ```bash
-npm start
+NODE_ENV=production  # or development
+PORT=3000           # Server port
 ```
 
-The server will run on `http://localhost:3000`
+### Ollama Configuration
 
-### API Endpoints
-
-#### Transcribe YouTube Video
+The app uses Ollama for AI features. Make sure Ollama is running on `http://localhost:11434` with the `llama3.2` model:
 
 ```bash
-POST /transcribe-youtube
-Content-Type: application/json
-
-{
-  "url": "https://www.youtube.com/watch?v=VIDEO_ID"
-}
+ollama pull llama3.2
+ollama serve
 ```
-
-Returns: `{ "videoId": "uuid" }`
-
-#### List Videos
-
-```bash
-GET /api/videos
-```
-
-Returns array of videos with metadata and status.
-
-#### Ask Questions
-
-```bash
-POST /ask
-Content-Type: application/json
-
-{
-  "videoId": "uuid",
-  "question": "What is this video about?"
-}
-```
-
-#### Search Transcript
-
-```bash
-GET /search?videoId=uuid&q=search+term
-```
-
-## How It Works
-
-1. **Metadata Fetch**: Extracts video title, ID, and description using yt-dlp
-2. **Caption Check**: Attempts to download existing captions (faster)
-3. **Audio Download**: If no captions, downloads audio in WAV format
-4. **Transcription**: Uses WhisperX with the `small` model and Silero VAD
-5. **Storage**: Saves segments to SQLite with timestamps
-6. **Q&A**: Uses Ollama to answer questions based on transcript context
 
 ## Project Structure
 
 ```
-whisperx-test/
-├── server.js           # Main Express server
-├── public/             # Static frontend files
-├── uploads/            # Temporary audio/transcript files
-├── app.db              # SQLite database
-└── venv/               # Python virtual environment
+whisperx-app/
+├── client/                 # React frontend
+│   ├── src/
+│   │   ├── components/    # React components
+│   │   ├── services/      # API services
+│   │   └── context/       # React context
+│   └── package.json
+├── server.js              # Express backend
+├── Dockerfile             # Docker configuration
+├── docker-compose.yml     # Docker Compose config
+├── package.json           # Node.js dependencies
+└── README.md
 ```
 
-## Database Schema
+## Contributing
 
-### videos
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-- `id`: UUID primary key
-- `type`: Video type (e.g., "youtube")
-- `title`: Video title
-- `youtubeId`: YouTube video ID
-- `url`: Original URL
-- `status`: "processing" | "ready" | "error"
-- `stage`: Current processing stage
-- `description`: Video description
-- `created_at`: Timestamp
-
-### transcript_segments
-
-- `id`: Auto-increment ID
-- `video_id`: Foreign key to videos
-- `start`: Segment start time (seconds)
-- `end`: Segment end time (seconds)
-- `text`: Transcript text
-
-## Processing Stages
-
-1. `fetching_metadata` - Getting video info
-2. `checking_captions` - Looking for existing captions
-3. `downloading_audio` - Downloading audio (if needed)
-4. `transcribing` - Running WhisperX
-5. `ready` - Complete and ready for queries
-6. `error` - Failed processing
-
-## Configuration
-
-The transcription uses:
-- WhisperX model: `small`
-- Compute type: `int8`
-- VAD method: `silero`
-- Output format: `json`
-
-Modify these in [server.js:224-230](server.js#L224-L230) as needed.
-
-## Notes
-
-- Chrome cookies are used for yt-dlp authentication
-- Temporary files (audio, JSON) are cleaned up after processing
-- Transcript context is limited to 4000 characters for Ollama queries
-- Search returns up to 20 matching segments
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
 ## License
 
-MIT
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Acknowledgments
+
+- [WhisperX](https://github.com/m-bain/whisperx) for speech recognition
+- [Ollama](https://ollama.ai) for local AI inference
+- [OpenAI Whisper](https://github.com/openai/whisper) for the base model
+
+## Support
+
+If you encounter any issues or have questions:
+- Open an issue on GitHub
+- Check the [DOCKER-DEPLOYMENT.md](./DOCKER-DEPLOYMENT.md) guide
+- Review the troubleshooting section
+
+## Roadmap
+
+- [ ] Multi-language support
+- [ ] Export transcripts (SRT, VTT, TXT)
+- [ ] Speaker diarization
+- [ ] Real-time transcription
+- [ ] Playlist support
+- [ ] Advanced search filters
+- [ ] Custom AI models
+
+---
+
+Made with ❤️ using WhisperX, React, and Ollama

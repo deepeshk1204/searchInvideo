@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  whisperx-app:
+    build: .
+    container_name: whisperx-transcription
+    ports:
+      - "3000:3000"
+    volumes:
+      # Persist uploaded videos and database
+      - ./uploads:/app/uploads
+      - ./app.db:/app/app.db
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    restart: unless-stopped
+    networks:
+      - whisperx-network
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: whisperx-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - whisperx-network
+    # Pull the llama3.2 model on startup
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        /bin/ollama serve &
+        sleep 5
+        ollama pull llama3.2
+        wait
+
+volumes:
+  ollama-data:
+    driver: local
+
+networks:
+  whisperx-network:
+    driver: bridge

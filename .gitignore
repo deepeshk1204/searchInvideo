@@ -28,7 +28,12 @@ yarn-error.log*
 # Build output
 dist/
 build/
-public/
+
+# Uploads (keep directories, ignore contents)
+uploads/videos/*
+uploads/audio/*
+!uploads/videos/.gitkeep
+!uploads/audio/.gitkeep
 
 # Cookies and sensitive data
 cookies.txt
